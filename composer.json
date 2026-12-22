@@ -39,7 +39,7 @@
     },
     "extra": {
         "flarum-extension": {
-            "title": "Log in With Spotify",
+            "title": "Log in with Spotify",
             "category": "extension",
             "icon": {
                 "name": "fab fa-spotify",

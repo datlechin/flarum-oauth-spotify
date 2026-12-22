@@ -1,4 +1,4 @@
-name: Log in With Spotify PHP
+name: Log in with Spotify PHP
 
 on: [workflow_dispatch, push, pull_request]
 

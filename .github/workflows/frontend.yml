@@ -1,8 +1,8 @@
-name: Log in With Spotify JS
+name: Log in with Spotify JS
 
 on: [workflow_dispatch, push, pull_request]
 
-# The build action commits the compiled bundles back to the branch.
+# The build job commits the compiled bundles back to the main branch.
 permissions:
   contents: write
 
