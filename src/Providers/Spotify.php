@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * This file is part of datlechin/flarum-oauth-spotify.
+ *
+ * Copyright (c) 2023 Ngo Quoc Dat.
+ *
+ * For the full copyright and license information, please view the LICENSE.md
+ * file that was distributed with this source code.
+ */
+
 namespace Datlechin\OAuthSpotify\Providers;
 
 use Flarum\Forum\Auth\Registration;
@@ -22,8 +31,8 @@ class Spotify extends Provider
     public function fields(): array
     {
         return [
-            'client_id' => ['required', 'string'],
-            'client_secret' => ['required', 'string'],
+            'client_id' => 'required',
+            'client_secret' => 'required',
         ];
     }
 
@@ -36,19 +45,29 @@ class Spotify extends Provider
         ]);
     }
 
+    public function pkceEnabled(): bool
+    {
+        return false;
+    }
+
     /**
      * @param  SpotifyResourceOwner  $user
      */
-    public function suggestions(Registration $registration, $user, string $token): void
+    public function suggestions(Registration $registration, mixed $user, string $token): void
     {
         $registration
             ->provideTrustedEmail($user->getEmail())
-            ->suggestUsername($user->getDisplayName());
+            ->suggestUsername($user->getDisplayName())
+            ->setPayload($user->toArray());
 
-        if ($avatarUrl = Arr::get($user->getImages(), '0.url')) {
-            $registration->provideAvatar($avatarUrl);
-        }
+        $this->provideAvatar($registration, $this->avatarUrl($user, $token));
+    }
 
-        $registration->setPayload($user->toArray());
+    /**
+     * @param  SpotifyResourceOwner  $user
+     */
+    public function avatarUrl(mixed $user, string $token): ?string
+    {
+        return Arr::get($user->getImages(), '0.url');
     }
 }

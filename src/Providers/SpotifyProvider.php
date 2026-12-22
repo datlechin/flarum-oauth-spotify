@@ -1,10 +1,18 @@
 <?php
 
+/*
+ * This file is part of datlechin/flarum-oauth-spotify.
+ *
+ * Copyright (c) 2023 Ngo Quoc Dat.
+ *
+ * For the full copyright and license information, please view the LICENSE.md
+ * file that was distributed with this source code.
+ */
+
 namespace Datlechin\OAuthSpotify\Providers;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
-use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use League\OAuth2\Client\Token\AccessToken;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
@@ -13,16 +21,17 @@ class SpotifyProvider extends AbstractProvider
 {
     use BearerAuthorizationTrait;
 
-    protected string $spotifyUrl = 'https://accounts.spotify.com';
-
     public function getBaseAuthorizationUrl(): string
     {
-        return $this->spotifyUrl . '/authorize';
+        return 'https://accounts.spotify.com/authorize';
     }
 
+    /**
+     * @param  array<string, mixed>  $params
+     */
     public function getBaseAccessTokenUrl(array $params): string
     {
-        return $this->spotifyUrl . '/api/token';
+        return 'https://accounts.spotify.com/api/token';
     }
 
     public function getResourceOwnerDetailsUrl(AccessToken $token): string
@@ -30,6 +39,9 @@ class SpotifyProvider extends AbstractProvider
         return 'https://api.spotify.com/v1/me';
     }
 
+    /**
+     * @return string[]
+     */
     protected function getDefaultScopes(): array
     {
         return [
@@ -38,6 +50,9 @@ class SpotifyProvider extends AbstractProvider
         ];
     }
 
+    /**
+     * @param  array<string, mixed>|string  $data
+     */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
         if ($response->getStatusCode() >= 400) {
@@ -49,7 +64,10 @@ class SpotifyProvider extends AbstractProvider
         }
     }
 
-    protected function createResourceOwner(array $response, AccessToken $token): ResourceOwnerInterface
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    protected function createResourceOwner(array $response, AccessToken $token): SpotifyResourceOwner
     {
         return new SpotifyResourceOwner($response);
     }
