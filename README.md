@@ -1,6 +1,6 @@
 # Log in with Spotify
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md) [![Latest Stable Version](https://img.shields.io/packagist/v/datlechin/flarum-oauth-spotify.svg)](https://packagist.org/packages/datlechin/flarum-oauth-spotify) [![Total Downloads](https://img.shields.io/packagist/dt/datlechin/flarum-oauth-spotify.svg)](https://packagist.org/packages/datlechin/flarum-oauth-spotify)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md) [![Latest Stable Version](https://img.shields.io/packagist/v/datlechin/flarum-oauth-spotify.svg)](https://packagist.org/packages/datlechin/flarum-oauth-spotify) [![Total Downloads](https://img.shields.io/packagist/dt/datlechin/flarum-oauth-spotify.svg)](https://packagist.org/packages/datlechin/flarum-oauth-spotify) [![Sponsor](https://img.shields.io/github/sponsors/datlechin?logo=githubsponsors&label=Sponsor)](https://github.com/sponsors/datlechin)
 
 A [Flarum](https://flarum.org) extension. Adds Spotify as a log in provider to [FoF OAuth](https://github.com/FriendsOfFlarum/oauth).
 
@@ -33,6 +33,10 @@ php flarum cache:clear
 On Spotify's Personal tier, only the app owner and the users added under **User Management** can log in.
 
 Spotify does not verify email addresses, and does not send them to Personal tier apps, so new members confirm theirs by email. If a forum account already uses the address, the member is asked to log in and link Spotify instead.
+
+## Sponsors
+
+If this extension is useful to you, you can sponsor the work via [GitHub Sponsors](https://github.com/sponsors/datlechin) or [Buy Me a Coffee](https://buymeacoffee.com/ngoquocdat).
 
 ## Links
 
