@@ -13,7 +13,6 @@ namespace Datlechin\OAuthSpotify\Providers;
 
 use Flarum\Forum\Auth\Registration;
 use FoF\OAuth\Provider;
-use Illuminate\Support\Arr;
 use League\OAuth2\Client\Provider\AbstractProvider;
 
 class Spotify extends Provider
@@ -55,9 +54,13 @@ class Spotify extends Provider
      */
     public function suggestions(Registration $registration, mixed $user, string $token): void
     {
+        // Personal tier apps get no email address, and Spotify does not verify it.
+        if ($email = $user->getEmail()) {
+            $registration->suggestEmail($email);
+        }
+
         $registration
-            ->suggestEmail($user->getEmail())
-            ->suggestUsername($user->getDisplayName())
+            ->suggestUsername($user->getDisplayName() ?? '')
             ->setPayload($user->toArray());
 
         $this->provideAvatar($registration, $this->avatarUrl($user, $token));
@@ -68,7 +71,7 @@ class Spotify extends Provider
      */
     public function avatarUrl(mixed $user, string $token): ?string
     {
-        return Arr::get($user->getImages(), '0.url');
+        return $user->getImageUrl();
     }
 
     /**
