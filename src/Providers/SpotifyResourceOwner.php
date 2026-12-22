@@ -1,68 +1,81 @@
 <?php
 
+/*
+ * This file is part of datlechin/flarum-oauth-spotify.
+ *
+ * Copyright (c) 2023 Ngo Quoc Dat.
+ *
+ * For the full copyright and license information, please view the LICENSE.md
+ * file that was distributed with this source code.
+ */
+
 namespace Datlechin\OAuthSpotify\Providers;
 
 use League\OAuth2\Client\Provider\ResourceOwnerInterface;
-use League\OAuth2\Client\Tool\ArrayAccessorTrait;
 
 class SpotifyResourceOwner implements ResourceOwnerInterface
 {
-    use ArrayAccessorTrait;
-
-    protected array $response;
-
-    public function __construct(array $response)
-    {
-        $this->response = $response;
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    public function __construct(
+        protected array $response
+    ) {
     }
 
     public function getId(): string
     {
-        return $this->getValueByKey($this->response, 'id');
+        return $this->string('id') ?? '';
     }
 
-    public function getDisplayName(): string
+    public function getDisplayName(): ?string
     {
-        return $this->getValueByKey($this->response, 'display_name');
+        return $this->string('display_name');
     }
 
-    public function getEmail(): string
+    public function getEmail(): ?string
     {
-        return $this->getValueByKey($this->response, 'email');
+        return $this->string('email');
     }
 
-    public function getExternalUrls(): array
+    /**
+     * The URL of the largest profile image.
+     */
+    public function getImageUrl(): ?string
     {
-        return $this->getValueByKey($this->response, 'external_urls');
+        $images = $this->response['images'] ?? null;
+        $url = null;
+        $width = -1;
+
+        foreach (is_array($images) ? $images : [] as $image) {
+            if (! is_array($image) || ! is_string($image['url'] ?? null) || $image['url'] === '') {
+                continue;
+            }
+
+            // Spotify usually lists a 64px image before a 300px one. The width can be null.
+            $imageWidth = is_int($image['width'] ?? null) ? $image['width'] : 0;
+
+            if ($imageWidth > $width) {
+                $url = $image['url'];
+                $width = $imageWidth;
+            }
+        }
+
+        return $url;
     }
 
-    public function getHref(): string
-    {
-        return $this->getValueByKey($this->response, 'href');
-    }
-
-    public function getImages(): array
-    {
-        return $this->getValueByKey($this->response, 'images');
-    }
-
-    public function getType(): string
-    {
-        return $this->getValueByKey($this->response, 'type');
-    }
-
-    public function getUri(): string
-    {
-        return $this->getValueByKey($this->response, 'uri');
-    }
-
-    public function getFollowers(): array
-    {
-        return $this->getValueByKey($this->response, 'followers');
-    }
-
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return $this->response;
+    }
+
+    private function string(string $key): ?string
+    {
+        $value = $this->response[$key] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }
