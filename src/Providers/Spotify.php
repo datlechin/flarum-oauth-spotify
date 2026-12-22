@@ -73,12 +73,4 @@ class Spotify extends Provider
     {
         return $user->getImageUrl();
     }
-
-    /**
-     * Spotify does not verify email addresses, so none is trusted.
-     */
-    public function getProviderVerifiedEmail(mixed $user, string $token): ?string
-    {
-        return null;
-    }
 }
