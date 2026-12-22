@@ -56,7 +56,7 @@ class Spotify extends Provider
     public function suggestions(Registration $registration, mixed $user, string $token): void
     {
         $registration
-            ->provideTrustedEmail($user->getEmail())
+            ->suggestEmail($user->getEmail())
             ->suggestUsername($user->getDisplayName())
             ->setPayload($user->toArray());
 
@@ -69,5 +69,13 @@ class Spotify extends Provider
     public function avatarUrl(mixed $user, string $token): ?string
     {
         return Arr::get($user->getImages(), '0.url');
+    }
+
+    /**
+     * Spotify does not verify email addresses, so none is trusted.
+     */
+    public function getProviderVerifiedEmail(mixed $user, string $token): ?string
+    {
+        return null;
     }
 }
