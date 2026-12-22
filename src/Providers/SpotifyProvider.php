@@ -44,10 +44,7 @@ class SpotifyProvider extends AbstractProvider
      */
     protected function getDefaultScopes(): array
     {
-        return [
-            SpotifyScope::USER_READ_PRIVATE,
-            SpotifyScope::USER_READ_EMAIL,
-        ];
+        return ['user-read-email'];
     }
 
     /**
