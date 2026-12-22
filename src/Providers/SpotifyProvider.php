@@ -55,13 +55,38 @@ class SpotifyProvider extends AbstractProvider
      */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
-        if ($response->getStatusCode() >= 400) {
-            throw new IdentityProviderException(
-                $data['error_description'] ?? $data['error'] ?? $response->getReasonPhrase(),
-                $response->getStatusCode(),
-                $response
-            );
+        if ($response->getStatusCode() < 400) {
+            return;
         }
+
+        throw new IdentityProviderException(
+            $this->errorMessage($data) ?? $response->getReasonPhrase(),
+            $response->getStatusCode(),
+            $data
+        );
+    }
+
+    /**
+     * The accounts service sends `{"error": "...", "error_description": "..."}`, the Web API
+     * `{"error": {"status": 403, "message": "..."}}`, and some errors are plain text.
+     *
+     * @param  array<string, mixed>|string  $data
+     */
+    private function errorMessage(array|string $data): ?string
+    {
+        if (is_string($data)) {
+            return trim($data) ?: null;
+        }
+
+        $error = $data['error'] ?? null;
+
+        foreach ([$data['error_description'] ?? null, is_array($error) ? $error['message'] ?? null : $error] as $message) {
+            if (is_string($message) && $message !== '') {
+                return $message;
+            }
+        }
+
+        return null;
     }
 
     /**
